@@ -4,14 +4,14 @@ import { cva } from 'class-variance-authority';
 import { cn } from '../../lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-none font-semibold font-sans uppercase tracking-wider transition disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-none font-medium font-sans transition disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
   {
     variants: {
       variant: {
-        gradient: 'bg-emote-accent text-emote-accent-ink shadow-glow hover:-translate-y-px hover:shadow-glow-lg hover:brightness-110 active:translate-y-0',
-        default: 'bg-primary text-primary-foreground shadow-glow hover:-translate-y-px hover:shadow-glow-lg hover:brightness-110 active:translate-y-0',
+        gradient: 'bg-emote-accent text-emote-accent-ink hover:brightness-125 active:brightness-95',
+        default: 'bg-primary text-primary-foreground hover:brightness-125 active:brightness-95',
         outline:
-          'rounded-none border border-border bg-card text-secondary-foreground shadow-sm hover:border-emote-accent/60 hover:bg-accent',
+          'rounded-none border border-border bg-transparent text-secondary-foreground hover:border-emote-border-strong hover:bg-card',
         ghost: 'rounded-none text-muted-foreground hover:bg-accent hover:text-foreground',
         destructive:
           'rounded-none text-destructive hover:bg-destructive/10 focus-visible:ring-destructive',

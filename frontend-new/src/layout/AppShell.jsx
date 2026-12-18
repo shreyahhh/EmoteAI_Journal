@@ -20,19 +20,15 @@ export default function AppShell({
 }) {
   return (
     <div className="relative flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-background text-foreground">
-      <div className="emote-mesh" aria-hidden />
-
       <div className="emote-main-canvas min-w-0 pt-14">
         <div className="emote-main-scroll">
           {hideHeader ? null : (
-            <header className="relative mb-8 pb-6 lg:mb-10">
-              <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-72 rounded-full bg-emote-accent/20 blur-3xl" aria-hidden />
-              <div className="relative flex flex-wrap items-end justify-between gap-3">
-                <h2 className="font-display text-emote-display font-normal leading-none tracking-tight text-foreground">{title}</h2>
+            <header className="mb-8 lg:mb-10">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-sans text-emote-display font-semibold leading-tight tracking-tight text-foreground">{title}</h2>
                 {headerExtra}
               </div>
-              <p className="relative mt-3 max-w-2xl text-emote-body leading-relaxed text-muted-foreground">{subtitle}</p>
-              <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-emote-accent/60 via-border to-transparent" aria-hidden />
+              <p className="mt-2 max-w-2xl text-emote-body leading-relaxed text-muted-foreground">{subtitle}</p>
             </header>
           )}
 
@@ -49,7 +45,14 @@ export default function AppShell({
         </div>
       </div>
 
-      <TopBar onOpenMenu={() => onMobileNavOpenChange(true)} onOpenSettings={onOpenSettings} label={title} />
+      <TopBar
+        onOpenMenu={() => onMobileNavOpenChange(true)}
+        onOpenSettings={onOpenSettings}
+        primaryTabs={primaryTabs}
+        secondaryTabs={secondaryTabs}
+        activeTab={activeTab}
+        onSelectTab={onSelectTab}
+      />
 
       <NavDrawer
         open={mobileNavOpen}

@@ -23,6 +23,7 @@
   --emote-ink-faint: 168 149 125; /* --muted #A8957D */
   --emote-ink-faintest: 125 108 89; /* --faint #7D6C59 */
   --emote-accent: 93 14 192; /* --accent #5D0EC0 — base-sera preset's violet, dark-mode value */
+  --emote-accent-bright: 167 139 250; /* readable violet for text, active indicators and focus on near-black (the base accent is ~2:1 there) */
   --emote-accent-2: 93 14 192; /* single accent family — same as --accent */
   --emote-accent-ink: 245 243 255; /* --accent-ink #F5F3FF — text ON accent, from the same preset pairing (light-on-violet, unlike the gold's dark-on-gold) */
   --emote-gold: 240 163 94; /* reuse as warm highlight / hover tone */
@@ -187,9 +188,9 @@
   .emote-mesh {
     @apply pointer-events-none fixed inset-0 z-0 bg-emote-canvas;
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -15%, rgb(var(--emote-accent) / 0.34), transparent 62%),
-      radial-gradient(ellipse 45% 45% at 100% 12%, rgb(var(--emote-accent) / 0.16), transparent),
-      radial-gradient(ellipse 50% 50% at 0% 95%, rgb(var(--emote-accent-2) / 0.14), transparent),
+      radial-gradient(ellipse 90% 60% at 50% -20%, rgb(var(--emote-gold) / 0.1), transparent 55%),
+      radial-gradient(ellipse 45% 45% at 100% 10%, rgb(var(--emote-accent) / 0.08), transparent),
+      radial-gradient(ellipse 50% 50% at 0% 95%, rgb(var(--emote-accent-2) / 0.07), transparent),
       radial-gradient(1px 1px at 10% 15%, rgb(var(--star-white) / 0.6), transparent),
       radial-gradient(1px 1px at 25% 60%, rgb(var(--star-blue-white) / 0.45), transparent),
       radial-gradient(1.5px 1.5px at 40% 25%, rgb(var(--star-white) / 0.6), transparent),

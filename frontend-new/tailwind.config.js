@@ -18,6 +18,7 @@ module.exports = {
           'ink-faintest': 'rgb(var(--emote-ink-faintest) / <alpha-value>)',
           accent: 'rgb(var(--emote-accent) / <alpha-value>)',
           'accent-2': 'rgb(var(--emote-accent-2) / <alpha-value>)',
+          'accent-bright': 'rgb(var(--emote-accent-bright) / <alpha-value>)',
           'accent-ink': 'rgb(var(--emote-accent-ink) / <alpha-value>)',
           gold: 'rgb(var(--emote-gold) / <alpha-value>)',
           warm: 'rgb(var(--emote-warm) / <alpha-value>)',
@@ -154,9 +155,7 @@ module.exports = {
         'emote-nav': ['var(--emote-fs-nav)', { lineHeight: 'var(--emote-lh-nav)' }],
       },
       boxShadow: {
-        emote: 'inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 32px -10px rgba(0, 0, 0, 0.7)',
-        glow: '0 0 28px -6px rgb(var(--emote-accent) / 0.75)',
-        'glow-lg': '0 0 38px -4px rgb(var(--emote-accent) / 0.9)',
+        emote: '0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -8px rgba(0, 0, 0, 0.6)',
       },
       keyframes: {
         'fade-in': {

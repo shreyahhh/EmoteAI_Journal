@@ -240,7 +240,7 @@ const EntriesView = ({ entries, onDeleteEntry, onNewEntry }) => {
           {groups.map((group) => (
             <section key={group.label}>
               <div className="mb-2 flex items-center justify-between border-b border-border pb-3">
-                <h2 className="font-display text-emote-section font-normal text-emote-ink">{group.label}</h2>
+                <h2 className="text-emote-card-title font-semibold tracking-tight text-emote-ink">{group.label}</h2>
                 <span className="text-emote-muted text-emote-ink-faint">
                   {group.entries.length} {group.entries.length === 1 ? 'entry' : 'entries'}
                 </span>
@@ -271,7 +271,7 @@ const EntriesView = ({ entries, onDeleteEntry, onNewEntry }) => {
                         </p>
                       </div>
                       <button type="button" onClick={() => setDetailEntry(entry)} className="min-w-0 flex-1 text-left">
-                        <h3 className="flex items-center gap-2 font-display text-emote-card-title font-normal text-emote-ink">
+                        <h3 className="flex items-center gap-2 font-medium text-emote-ink">
                           <span
                             className="inline-block h-2 w-2 shrink-0 rounded-full"
                             style={{ backgroundColor: getMoodColor(entry.mood) }}
