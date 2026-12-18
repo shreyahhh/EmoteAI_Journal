@@ -240,16 +240,21 @@ const EntriesView = ({ entries, onDeleteEntry, onNewEntry }) => {
           {groups.map((group) => (
             <section key={group.label}>
               <div className="mb-2 flex items-center justify-between border-b border-border pb-3">
-                <h2 className="text-emote-section font-semibold text-emote-ink">{group.label}</h2>
+                <h2 className="font-display text-emote-section font-normal text-emote-ink">{group.label}</h2>
                 <span className="text-emote-muted text-emote-ink-faint">
                   {group.entries.length} {group.entries.length === 1 ? 'entry' : 'entries'}
                 </span>
               </div>
-              <ul className="list-none divide-y divide-border">
+              <ul className="list-none divide-y divide-border/60">
                 {group.entries.map((entry) => {
                   const d = getCreatedAtDate(entry);
                   return (
-                    <li key={entry.id} className="flex items-start gap-2 sm:gap-4 py-5">
+                    <li key={entry.id} className="group relative flex items-start gap-2 px-2 py-5 transition-colors hover:bg-card/70 sm:gap-4 sm:px-3">
+                      <span
+                        className="absolute inset-y-3 left-0 w-0.5 opacity-0 transition-opacity group-hover:opacity-100"
+                        style={{ backgroundColor: getMoodColor(entry.mood) }}
+                        aria-hidden
+                      />
                       <input
                         type="checkbox"
                         checked={selected.has(entry.id)}
@@ -266,7 +271,7 @@ const EntriesView = ({ entries, onDeleteEntry, onNewEntry }) => {
                         </p>
                       </div>
                       <button type="button" onClick={() => setDetailEntry(entry)} className="min-w-0 flex-1 text-left">
-                        <h3 className="flex items-center gap-2 font-semibold text-emote-ink">
+                        <h3 className="flex items-center gap-2 font-display text-emote-card-title font-normal text-emote-ink">
                           <span
                             className="inline-block h-2 w-2 shrink-0 rounded-full"
                             style={{ backgroundColor: getMoodColor(entry.mood) }}
@@ -283,7 +288,7 @@ const EntriesView = ({ entries, onDeleteEntry, onNewEntry }) => {
                           </span>
                         ))}
                       </div>
-                      <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+                      <div className="flex shrink-0 items-center gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100 sm:gap-1">
                         <button
                           type="button"
                           onClick={() => setHistoryEntry(entry)}

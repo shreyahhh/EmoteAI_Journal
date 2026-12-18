@@ -25,12 +25,14 @@ export default function AppShell({
       <div className="emote-main-canvas min-w-0 pt-14">
         <div className="emote-main-scroll">
           {hideHeader ? null : (
-            <header className="mb-6 border-b border-border pb-5 lg:mb-8">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-display text-emote-page font-semibold tracking-tight text-foreground">{title}</h2>
+            <header className="relative mb-8 pb-6 lg:mb-10">
+              <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-72 rounded-full bg-emote-accent/20 blur-3xl" aria-hidden />
+              <div className="relative flex flex-wrap items-end justify-between gap-3">
+                <h2 className="font-display text-emote-display font-normal leading-none tracking-tight text-foreground">{title}</h2>
                 {headerExtra}
               </div>
-              <p className="mt-2 max-w-2xl text-emote-muted leading-relaxed text-muted-foreground">{subtitle}</p>
+              <p className="relative mt-3 max-w-2xl text-emote-body leading-relaxed text-muted-foreground">{subtitle}</p>
+              <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-emote-accent/60 via-border to-transparent" aria-hidden />
             </header>
           )}
 

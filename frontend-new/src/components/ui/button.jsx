@@ -8,10 +8,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        gradient: 'bg-emote-accent text-emote-accent-ink shadow-sm hover:brightness-110',
-        default: 'bg-primary text-primary-foreground shadow-sm hover:brightness-105',
+        gradient: 'bg-emote-accent text-emote-accent-ink shadow-glow hover:-translate-y-px hover:shadow-glow-lg hover:brightness-110 active:translate-y-0',
+        default: 'bg-primary text-primary-foreground shadow-glow hover:-translate-y-px hover:shadow-glow-lg hover:brightness-110 active:translate-y-0',
         outline:
-          'rounded-none border border-border bg-card text-secondary-foreground shadow-sm hover:border-emote-border-strong hover:bg-accent',
+          'rounded-none border border-border bg-card text-secondary-foreground shadow-sm hover:border-emote-accent/60 hover:bg-accent',
         ghost: 'rounded-none text-muted-foreground hover:bg-accent hover:text-foreground',
         destructive:
           'rounded-none text-destructive hover:bg-destructive/10 focus-visible:ring-destructive',
