@@ -1,0 +1,472 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Emote design system: a night sky. Deep near-black canvas, lilac-white headlines,
+ * cool grey body, muted violet small print, and four "star" accent hues.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-text: "Newsreader", "Instrument Serif", ui-serif, Georgia, serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+
+  --color-starlight: var(--starlight);
+  --color-body: var(--body);
+  --color-faint: var(--faint);
+  --color-violet: var(--violet);
+  --color-rose: var(--rose);
+  --color-deep-blue: var(--deep-blue);
+  --color-gold: var(--gold);
+  --color-teal: var(--teal);
+  --color-void: var(--void);
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* Sky palette */
+  --void: oklch(0 0 0);
+  --starlight: oklch(0.969 0.016 293.8); /* #F5F3FF */
+  --body: oklch(0.851 0.015 264.5); /* #C9CED8 */
+  --faint: oklch(0.592 0.041 290.2); /* #7D7A95 */
+  --violet: oklch(0.568 0.179 291.3); /* #7B5CD6 */
+  --rose: oklch(0.718 0.157 336.6); /* #E07AC8 */
+  --deep-blue: oklch(0.46 0.175 267.5); /* #2E4BB8 */
+  --gold: oklch(0.835 0.143 85.4); /* #F3C14B */
+  --teal: oklch(0.783 0.121 187.6); /* #3FD1C6 */
+
+  --background: oklch(0.06 0.01 293);
+  --foreground: var(--starlight);
+  --card: oklch(0.12 0.02 293);
+  --card-foreground: var(--starlight);
+  --popover: oklch(0.12 0.02 293);
+  --popover-foreground: var(--starlight);
+  --primary: var(--violet);
+  --primary-foreground: var(--starlight);
+  --secondary: oklch(0.18 0.03 293);
+  --secondary-foreground: var(--starlight);
+  --muted: oklch(0.18 0.03 293);
+  --muted-foreground: var(--body);
+  --accent: var(--rose);
+  --accent-foreground: var(--starlight);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: var(--starlight);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: var(--violet);
+
+  --gradient-galaxy: linear-gradient(100deg, var(--violet) 0%, var(--rose) 100%);
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-power3-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-sine-in-out: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    background-color: var(--void);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--void);
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: oklch(0.568 0.179 291.3 / 45%);
+    color: var(--starlight);
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ---------- Typography ---------- */
+
+@utility type-headline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.625rem, 5.5vw + 1.25rem, 6rem);
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+  color: var(--starlight);
+  text-wrap: balance;
+}
+
+@utility type-headline-sm {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 2.5vw + 1rem, 3rem);
+  line-height: 1.1;
+  color: var(--starlight);
+}
+
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--body);
+  text-wrap: pretty;
+  @media (min-width: 768px) {
+    font-size: 1.25rem;
+  }
+}
+
+@utility type-plain {
+  font-family: var(--font-text);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 1.375rem;
+  line-height: 1.45;
+  color: var(--starlight);
+  text-wrap: balance;
+  @media (min-width: 768px) {
+    font-size: 1.75rem;
+  }
+}
+
+@utility type-small {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--faint);
+}
+
+@utility type-wordmark {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.625rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--starlight);
+}
+
+/* Words that fade into the unknown */
+@utility text-veiled {
+  filter: blur(3.5px);
+  opacity: 0.7;
+  user-select: none;
+}
+
+/* ---------- Sky layers ---------- */
+
+/* Tall scroll-mapped sky. Bleeds 20px past every edge (SKY_BLEED in config.ts) so the idle
+   drift and mouse parallax never reveal an edge. */
+@utility sky-scroll {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  width: calc(100vw + 40px);
+  height: calc(max(216vw, 260vh) + 40px);
+  will-change: transform;
+}
+
+@utility sky-drift {
+  position: absolute;
+  inset: 0;
+  animation: sky-drift 20s var(--ease-sine-in-out) infinite alternate;
+  will-change: transform;
+}
+
+@utility sky-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+@utility vignette {
+  background: radial-gradient(ellipse 110% 90% at 50% 50%, transparent 50%, oklch(0 0 0 / 30%) 78%, oklch(0 0 0 / 50%) 100%);
+}
+
+/* Milky Way shimmer: a soft band laid along the galaxy in the image (centre at 50% / 13%
+   of the image height, about 31deg), riding on the image so it moves with it. */
+@utility sky-shimmer {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  will-change: opacity;
+}
+
+@utility shimmer-band {
+  position: absolute;
+  left: -50%;
+  width: 200%;
+  top: 5.6%;
+  height: 15%;
+  transform: rotate(31deg);
+  transform-origin: 50% 50%;
+}
+
+@utility shimmer-breathe {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in oklch, var(--gold) 70%, transparent) 30%,
+    var(--rose) 50%,
+    color-mix(in oklch, var(--gold) 70%, transparent) 70%,
+    transparent 100%
+  );
+  opacity: 0.04;
+  animation: shimmer-breathe 5s var(--ease-sine-in-out) infinite alternate;
+  will-change: opacity;
+}
+
+@utility shimmer-travel {
+  position: absolute;
+  left: 22%;
+  top: 30%;
+  width: 18%;
+  height: 40%;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in oklch, var(--gold) 60%, var(--starlight)) 0%,
+    color-mix(in oklch, var(--rose) 60%, transparent) 40%,
+    transparent 72%
+  );
+  opacity: 0;
+  animation: shimmer-travel 20s var(--ease-sine-in-out) infinite;
+  will-change: transform, opacity;
+}
+
+@utility hero-scrim {
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, oklch(0 0 0 / 42%) 0%, oklch(0 0 0 / 18%) 55%, transparent 80%);
+}
+
+/* ---------- Buttons ---------- */
+
+@utility btn-galaxy {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 3.5rem;
+  padding: 0 2rem;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  color: var(--starlight);
+  background: var(--gradient-galaxy);
+  will-change: transform;
+  cursor: pointer;
+  transition: opacity 0.6s var(--ease-expo-out);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(ellipse at 50% 50%, oklch(0.718 0.157 336.6 / 55%) 0%, oklch(0.568 0.179 291.3 / 35%) 45%, transparent 72%);
+    filter: blur(14px);
+    opacity: 0.45;
+    animation: glow-pulse 4.2s var(--ease-sine-in-out) infinite;
+    transition: opacity 0.8s var(--ease-expo-out), transform 0.8s var(--ease-expo-out);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 28%), inset 0 -1px 0 oklch(0 0 0 / 18%);
+    pointer-events: none;
+  }
+
+  &:hover::before,
+  &:focus-visible::before {
+    animation-play-state: paused;
+    opacity: 1;
+    transform: scale(1.18);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--starlight);
+    outline-offset: 4px;
+  }
+}
+
+@utility link-quiet {
+  color: var(--body);
+  transition: color 0.6s var(--ease-expo-out), opacity 0.6s var(--ease-expo-out);
+  &:hover {
+    color: var(--starlight);
+  }
+}
+
+/* Scroll cue: a thin line with a travelling highlight */
+@utility cue-line {
+  position: relative;
+  width: 1px;
+  height: 3.25rem;
+  overflow: hidden;
+  background: oklch(0.969 0.016 293.8 / 14%);
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 45%;
+    background: linear-gradient(to bottom, transparent, var(--starlight));
+    animation: cue-travel 2.4s var(--ease-power3-out) infinite;
+  }
+}
+
+/* Elements that JS reveals; hidden until the scene boots */
+@utility reveal-init {
+  opacity: 0;
+}
+
+/* 20s each way = a 40s loop */
+@keyframes sky-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-6px, -4px, 0) scale(1.02);
+  }
+}
+
+/* 5s each way = a 10s breath */
+@keyframes shimmer-breathe {
+  from {
+    opacity: 0.04;
+  }
+  to {
+    opacity: 0.12;
+  }
+}
+
+@keyframes shimmer-travel {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.16;
+  }
+  80% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: translate3d(230%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.38;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes cue-travel {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 230%, 0);
+    opacity: 0;
+  }
+}
+
+html.is-hidden *,
+html.is-hidden *::before,
+html.is-hidden *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-drift,
+  .cue-line::after {
+    animation: none !important;
+  }
+  .shimmer-breathe {
+    animation: none !important;
+    opacity: 0.08;
+  }
+  .shimmer-travel {
+    display: none;
+  }
+  .btn-galaxy::before {
+    animation: none !important;
+    opacity: 0.5;
+  }
+}

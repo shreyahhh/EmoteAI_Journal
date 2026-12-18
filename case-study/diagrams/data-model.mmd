@@ -1,0 +1,49 @@
+erDiagram
+  PROFILES ||--o{ JOURNAL_ENTRIES : writes
+  PROFILES ||--o{ CYCLE_PERIODS : logs
+  PROFILES ||--o{ GOALS : sets
+  PROFILES ||--o{ PATTERN_FEEDBACK : rates
+  JOURNAL_ENTRIES ||--o{ JOURNAL_ENTRY_HISTORY : snapshots
+  JOURNAL_ENTRIES ||--o{ SARCASM_FEEDBACK : answered_by
+  PROFILES {
+    uuid id PK
+    text display_name
+    text sex
+  }
+  JOURNAL_ENTRIES {
+    uuid id PK
+    uuid user_id FK
+    text content
+    float sentiment_score
+    text mood
+    text_array emotions
+    text_array themes
+    jsonb analysis
+  }
+  JOURNAL_ENTRY_HISTORY {
+    uuid id PK
+    text event_type
+    text content
+  }
+  CYCLE_PERIODS {
+    uuid id PK
+    date start_date
+    date end_date
+    text_array symptoms
+  }
+  GOALS {
+    uuid id PK
+    text title
+    jsonb completions
+  }
+  PATTERN_FEEDBACK {
+    uuid id PK
+    text pattern_id
+    text verdict
+  }
+  SARCASM_FEEDBACK {
+    uuid id PK
+    text line_key
+    text user_label
+    bool share_for_training
+  }

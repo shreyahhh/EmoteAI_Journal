@@ -1,0 +1,38 @@
+flowchart LR
+  subgraph Source
+    REPO[Git repository]
+  end
+  subgraph Build
+    CRA[react-scripts build]
+    DOCK[Docker multi-stage image]
+  end
+  subgraph Hosting[Static hosting configs]
+    NET[Netlify config]
+    VER[Vercel config]
+    NGX[Nginx container]
+  end
+  subgraph Supabase
+    DB[(Postgres + migrations)]
+    FN[Edge functions]
+    SEC[Function secrets]
+  end
+  subgraph Self-hosted
+    PYML[FastAPI model service]
+  end
+  REPO --> CRA
+  REPO --> DOCK
+  CRA --> NET
+  CRA --> VER
+  DOCK --> NGX
+  REPO -->|supabase db push| DB
+  REPO -->|functions deploy| FN
+  SEC --> FN
+  REPO -.manual.-> PYML
+  classDef ui fill:#a5d8ff,stroke:#1c7ed6,color:#111
+  classDef svc fill:#d0bfff,stroke:#7048e8,color:#111
+  classDef data fill:#c3fae8,stroke:#0ca678,color:#111
+  classDef ext fill:#ffd8a8,stroke:#e8590c,color:#111
+  class NET,VER,NGX ui
+  class CRA,DOCK,FN,PYML svc
+  class DB data
+  class REPO,SEC ext

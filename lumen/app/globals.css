@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  height: 100%;
+}
+
+/* Exact port of Emote's own ambient canvas glow (frontend-new/src/index.css). */
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% -20%, rgba(240, 163, 94, 0.1), transparent 55%),
+    radial-gradient(ellipse 45% 45% at 100% 10%, rgba(93, 14, 192, 0.08), transparent),
+    radial-gradient(ellipse 50% 50% at 0% 95%, rgba(93, 14, 192, 0.07), transparent),
+    #040407;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.font-serif {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(93, 14, 192, 0.4);
+}
+
+textarea:focus,
+button:focus-visible {
+  outline: 2px solid rgba(93, 14, 192, 0.6);
+  outline-offset: 2px;
+}
+
+@keyframes star-rise {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.star-twinkle {
+  animation:
+    star-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    star-twinkle 4.5s ease-in-out infinite;
+}
+
+/* Landing page's own glowing pill CTA — like Emote's real landing page
+ * (features/landing/components/landing.css .btn-galaxy), the marketing
+ * page is a deliberate exception to the in-app rounded-none rule. */
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.8; }
+}
+
+.btn-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.btn-glow::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 50%, rgba(240, 163, 94, 0.5) 0%, rgba(93, 14, 192, 0.4) 50%, transparent 72%);
+  filter: blur(16px);
+  animation: glow-pulse 4.2s ease-in-out infinite;
+}
+
+.btn-glow:hover::before,
+.btn-glow:focus-visible::before {
+  animation-play-state: paused;
+  opacity: 1;
+}

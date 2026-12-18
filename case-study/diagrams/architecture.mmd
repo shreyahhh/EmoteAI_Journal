@@ -1,0 +1,40 @@
+flowchart LR
+  subgraph Clients
+    WEB[React web app / PWA]
+    LAND[Marketing landing page]
+  end
+  subgraph Backend[Supabase]
+    AUTH[Auth, email + password]
+    RT[Realtime changes feed]
+    EDGE[llm-proxy edge function]
+  end
+  subgraph Services
+    ML[Emotion + sarcasm service, FastAPI]
+    CYC[Cycle model, runs in browser]
+    PAT[Pattern detectors, run in browser]
+  end
+  subgraph Data
+    PG[(Postgres with RLS and triggers)]
+  end
+  subgraph External
+    GROQ[Groq LLM]
+    GEM[Gemini LLM]
+  end
+  WEB --> AUTH
+  WEB --> PG
+  RT --> WEB
+  PG --> RT
+  WEB --> EDGE
+  WEB --> ML
+  WEB --> CYC
+  WEB --> PAT
+  EDGE --> GROQ
+  EDGE -.fallback.-> GEM
+  classDef ui fill:#a5d8ff,stroke:#1c7ed6,color:#111
+  classDef svc fill:#d0bfff,stroke:#7048e8,color:#111
+  classDef data fill:#c3fae8,stroke:#0ca678,color:#111
+  classDef ext fill:#ffd8a8,stroke:#e8590c,color:#111
+  class WEB,LAND ui
+  class AUTH,RT,EDGE,ML,CYC,PAT svc
+  class PG data
+  class GROQ,GEM ext

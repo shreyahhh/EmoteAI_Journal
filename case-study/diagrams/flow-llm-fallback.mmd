@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant W as Web app
+  participant P as llm-proxy
+  participant G as Groq
+  participant M as Gemini
+  W->>P: Gemini-shaped payload + user JWT
+  P->>P: validate fields, cap prompt size
+  P->>G: chat completion (timeout)
+  alt rate limit, 5xx, timeout, empty or invalid JSON
+    G--xP: failure
+    P->>M: generateContent
+    M-->>P: text
+  else ok
+    G-->>P: text
+  end
+  P-->>W: Gemini-shaped reply + provider name
+  Note over P,W: If every provider fails, 502 with statuses only

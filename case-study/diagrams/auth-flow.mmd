@@ -1,0 +1,19 @@
+sequenceDiagram
+  actor U as User
+  participant W as Web app
+  participant A as Supabase Auth
+  participant D as Postgres
+  U->>W: Sign up with email and password
+  W->>A: signUp
+  A->>D: insert auth user
+  D->>D: trigger creates profile row
+  U->>W: Sign in
+  W->>A: signInWithPassword
+  A-->>W: session (JWT)
+  W->>D: queries with JWT
+  D->>D: RLS: auth.uid() = user_id
+  D-->>W: only the user's own rows
+  U->>W: Forgot password
+  W->>A: resetPasswordForEmail
+  A-->>W: PASSWORD_RECOVERY event
+  W->>A: updateUser(new password)

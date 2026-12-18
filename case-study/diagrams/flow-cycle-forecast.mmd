@@ -1,0 +1,14 @@
+flowchart LR
+  A[Period log: start, end, symptoms] --> C[Cycle day, phase, days to next period]
+  B[Entry sentiment scores] --> D[Ridge regression on cycle position]
+  C --> D
+  D --> E{Leave-one-cycle-out CV beats personal average by 5 percent?}
+  E -->|yes| F[Forecast with about 80 percent interval]
+  E -->|yes| G[Flag unusual entries at 1.5 sigma]
+  E -->|no| H[Status: no reliable pattern, no prediction]
+  classDef ui fill:#a5d8ff,stroke:#1c7ed6,color:#111
+  classDef svc fill:#d0bfff,stroke:#7048e8,color:#111
+  classDef data fill:#c3fae8,stroke:#0ca678,color:#111
+  class F,G,H ui
+  class C,D,E svc
+  class A,B data

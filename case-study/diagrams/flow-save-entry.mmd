@@ -1,0 +1,24 @@
+sequenceDiagram
+  actor U as User
+  participant W as Web app
+  participant D as Postgres
+  participant M as Model service
+  participant P as llm-proxy
+  participant L as Groq then Gemini
+  U->>W: Save journal entry
+  W->>D: insert entry
+  D->>D: history trigger writes snapshot
+  D-->>W: Realtime INSERT event
+  par Per-line analysis
+    W->>M: POST /analyze
+    M-->>W: emotions, mood, score, sarcasm flags
+  and Themes
+    W->>P: themes prompt
+    P->>L: try Groq, fall back to Gemini
+    L-->>P: JSON themes
+    P-->>W: themes
+  end
+  Note over W,M: If model service fails, whole analysis falls back to the LLM
+  W->>D: update entry with analysis
+  D-->>W: Realtime UPDATE event
+  W-->>U: Ask "did you mean that sarcastically?" for flagged lines
