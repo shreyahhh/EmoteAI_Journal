@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { getPhaseSpans, getPhaseMeta } from '../models/cycleCalculations';
 
 const STROKE = 14;
@@ -39,6 +39,10 @@ const CycleRing = ({ cycleLength, periodLength, cycleDay, phase, size = 280, day
   const cy = size / 2;
   const circumference = 2 * Math.PI * radius;
   const spans = getPhaseSpans(cycleLength, periodLength);
+  const glowId = `cycle-glow-${useId().replace(/:/g, '')}`;
+  const phaseColor = getPhaseMeta(phase)?.color ?? '#B7A6DE';
+  const todayDay = (days || []).find((d) => d.isToday);
+  const todayPos = todayDay ? polar(cx, cy, radius, todayDay.dayIndex - 1, cycleLength) : null;
   const dotRadius = Math.max(2, stroke * 0.22);
   const todayDotRadius = Math.max(3.5, stroke * 0.32);
   // cycleDay can run past cycleLength when a period is overdue — the ring
@@ -51,7 +55,16 @@ const CycleRing = ({ cycleLength, periodLength, cycleDay, phase, size = 280, day
 
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={ariaLabel}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={ariaLabel} overflow="visible">
+        <defs>
+          <radialGradient id={glowId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={phaseColor} stopOpacity="0.16" />
+            <stop offset="100%" stopColor={phaseColor} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {/* Soft wash in the current phase's colour behind the centre, plus a hairline guide ring inside the dots. */}
+        <circle cx={cx} cy={cy} r={innerRadius} fill={`url(#${glowId})`} />
+        <circle cx={cx} cy={cy} r={innerRadius - stroke * 0.55} fill="none" className="stroke-cycle-line" strokeWidth={1} opacity={0.7} />
         <g transform={`rotate(-90 ${cx} ${cy})`}>
           {spans.map((s) => {
             const startLen = (circumference * (s.startDay - 1)) / cycleLength;
@@ -68,6 +81,7 @@ const CycleRing = ({ cycleLength, periodLength, cycleDay, phase, size = 280, day
                 strokeWidth={stroke}
                 strokeLinecap="round"
                 opacity={s.phase === phase ? 1 : 0.35}
+                style={s.phase === phase ? { filter: `drop-shadow(0 0 6px ${meta.color}66)` } : undefined}
                 strokeDasharray={`${Math.max(arcLen, 0)} ${circumference}`}
                 strokeDashoffset={-startLen}
               />
@@ -101,22 +115,20 @@ const CycleRing = ({ cycleLength, periodLength, cycleDay, phase, size = 280, day
                   <title>{dayDotLabel(day)}</title>
                 </circle>
               )}
-              {day.isToday ? (
-                <circle
-                  cx={pos.x}
-                  cy={pos.y}
-                  r={todayDotRadius}
-                  fill="none"
-                  className="stroke-cycle-accent"
-                  strokeWidth={1.75}
-                />
-              ) : null}
               {innerPos ? (
                 <circle cx={innerPos.x} cy={innerPos.y} r={Math.max(1.5, dotRadius * 0.5)} className={TONE_FILL_CLASS[day.tone]} />
               ) : null}
             </g>
           );
         })}
+
+        {/* Today is drawn last so no neighbouring dot can sit on top of it: a pulsing halo, a solid accent dot, and a canvas-coloured rim to lift it off the arc. */}
+        {todayPos ? (
+          <g>
+            <circle cx={todayPos.x} cy={todayPos.y} r={todayDotRadius * 2.4} className="cycle-today-halo fill-cycle-accent" />
+            <circle cx={todayPos.x} cy={todayPos.y} r={todayDotRadius * 1.15} className="fill-cycle-accent stroke-cycle-bg" strokeWidth={2} />
+          </g>
+        ) : null}
       </svg>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
         {children}

@@ -94,7 +94,9 @@ const LookingAhead = ({ predictions, todayKey }) => {
     { id: 'pms', label: 'Likely PMS days start', dateKey: predictions.pmsWindow.startKey },
   ];
   return (
-    <div className="mt-5 w-full max-w-sm divide-y divide-cycle-line border border-cycle-line bg-cycle-surface-2 lg:max-w-none">
+    <div className="mt-5 w-full max-w-sm lg:max-w-none">
+      <p className="mb-2 text-left text-emote-caption font-semibold uppercase tracking-wider text-cycle-faint">Coming up</p>
+      <div className="divide-y divide-cycle-line border border-cycle-line bg-cycle-surface-2">
       {rows.map((r) => (
         <div key={r.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
           <span className="flex items-center gap-2 text-emote-muted text-cycle-text-2">
@@ -106,6 +108,7 @@ const LookingAhead = ({ predictions, todayKey }) => {
           </span>
         </div>
       ))}
+      </div>
     </div>
   );
 };
@@ -114,8 +117,8 @@ const Tiles = ({ predictions, onOpenPhaseGuide, todayKey, phase }) => {
   const meta = getPhaseMeta(phase);
   return (
     <div className="mt-6 grid grid-cols-2 gap-4">
-      <div className="rounded-none border border-cycle-line bg-cycle-surface-2 p-5">
-        <p className="text-emote-caption text-cycle-faint">Next period</p>
+      <div className="rounded-none border border-t-2 border-cycle-line border-t-cycle-menstrual bg-cycle-surface-2 p-5">
+        <p className="text-emote-caption uppercase tracking-wider text-cycle-faint">Next period</p>
         <p className="mt-1.5 text-emote-body font-medium text-cycle-text">
           {predictions.isIrregular && predictions.nextPeriodRange
             ? `~${formatDate(predictions.nextPeriodRange.startKey)}–${formatDate(predictions.nextPeriodRange.endKey)}`
@@ -126,9 +129,10 @@ const Tiles = ({ predictions, onOpenPhaseGuide, todayKey, phase }) => {
       <button
         type="button"
         onClick={onOpenPhaseGuide}
-        className="rounded-none border border-cycle-line bg-cycle-surface-2 p-5 text-left transition hover:border-cycle-text-2/40"
+        className="rounded-none border border-t-2 border-cycle-line bg-cycle-surface-2 p-5 text-left transition hover:border-cycle-text-2/40"
+        style={{ borderTopColor: meta?.color }}
       >
-        <p className="text-emote-caption text-cycle-faint">This phase</p>
+        <p className="text-emote-caption uppercase tracking-wider text-cycle-faint">This phase</p>
         <p className="mt-1.5 flex items-center gap-1 text-emote-body font-medium" style={{ color: meta?.color }}>
           {meta?.label}
         </p>
@@ -151,7 +155,7 @@ const JournalInsightCard = ({ insight }) => {
 };
 
 const LatePeriodBanner = ({ onLogIt, isReadOnly }) => (
-  <div className="mt-6 rounded-none border border-cycle-line bg-cycle-surface-2 p-5">
+  <div className="mt-6 w-full max-w-sm rounded-none border border-l-2 border-cycle-line border-l-cycle-menstrual bg-cycle-surface-2 p-5 text-left lg:max-w-none">
     <p className="text-emote-muted text-cycle-text-2">Your period is later than usual{isReadOnly ? '.' : '. Log it if it’s started.'}</p>
     {isReadOnly ? null : (
       <Button type="button" variant="outline" size="sm" onClick={onLogIt} className="mt-3 rounded-none border-cycle-line text-cycle-text">
@@ -162,7 +166,7 @@ const LatePeriodBanner = ({ onLogIt, isReadOnly }) => (
 );
 
 const PeriodEndBanner = ({ onYes, onStillGoing, isReadOnly }) => (
-  <div className="mt-6 rounded-none border border-cycle-line bg-cycle-surface-2 p-5">
+  <div className="mt-6 w-full max-w-sm rounded-none border border-l-2 border-cycle-line border-l-cycle-menstrual bg-cycle-surface-2 p-5 text-left lg:max-w-none">
     <p className="text-emote-muted text-cycle-text-2">Has your period ended?</p>
     {isReadOnly ? null : (
       <div className="mt-3 flex gap-2">
@@ -186,7 +190,12 @@ const ReadOnlyNotice = () => (
 
 const TodayEmptyState = ({ onLogPeriodStart }) => (
   <div className="flex flex-col items-center px-4 py-14 text-center">
-    <div className="h-40 w-40 rounded-full border-4 border-dashed border-cycle-line" aria-hidden />
+    <svg width="168" height="168" viewBox="0 0 168 168" aria-hidden className="cycle-rise">
+      <circle cx="84" cy="84" r="74" fill="none" className="stroke-cycle-line" strokeWidth="7" strokeLinecap="round" strokeDasharray="0.1 14.6" />
+      <circle cx="84" cy="84" r="58" fill="none" className="stroke-cycle-line" strokeWidth="1" opacity="0.6" />
+      <text x="84" y="80" textAnchor="middle" className="fill-cycle-faint font-display" fontSize="30">Day</text>
+      <text x="84" y="108" textAnchor="middle" className="fill-cycle-faint font-display" fontSize="30">&mdash;</text>
+    </svg>
     <h2 className="mt-6 font-display text-emote-section text-cycle-text">No cycle logged yet</h2>
     <p className="mt-1.5 max-w-xs text-emote-muted text-cycle-faint">
       Log your first period and Cycle will start showing your phase and predictions here.
@@ -295,8 +304,10 @@ const TodayScreen = ({ entries, data, isDesktop, onOpenPhaseGuide }) => {
   const left = (
     <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
       {!inPeriod ? <PhaseStatusHeader today={today} predictions={predictions} /> : null}
-      {ring}
-      <RingLegend />
+      <div className="cycle-rise">{ring}</div>
+      <div className="cycle-rise" style={{ animationDelay: '90ms' }}>
+        <RingLegend />
+      </div>
       <p className="mt-6 max-w-[260px] text-emote-muted text-cycle-text-2 lg:max-w-none">{context}</p>
 
       {predictions.periodEndPrompt && !dismissedEndPrompt ? (
@@ -358,7 +369,7 @@ const TodayScreen = ({ entries, data, isDesktop, onOpenPhaseGuide }) => {
       ) : isReadOnly ? null : !isDesktop ? (
         <div className="mt-6 flex w-full max-w-sm flex-col gap-2.5">
           <Button type="button" onClick={() => setSheetOpen(true)} className="min-h-[54px] rounded-none bg-cycle-accent text-cycle-accent-ink hover:brightness-110">
-            Log today
+            {hasLoggedToday ? 'Update today’s log' : 'Log today'}
           </Button>
           <Button type="button" variant="outline" onClick={() => startPeriodToday()} className="min-h-[54px] rounded-none border-cycle-line text-cycle-text">
             My period started
@@ -371,7 +382,7 @@ const TodayScreen = ({ entries, data, isDesktop, onOpenPhaseGuide }) => {
       )}
 
       {!inPeriod ? (
-        <div className="w-full max-w-sm lg:max-w-none">
+        <div className="cycle-rise w-full max-w-sm lg:max-w-none" style={{ animationDelay: '180ms' }}>
           <Tiles predictions={predictions} onOpenPhaseGuide={onOpenPhaseGuide} todayKey={todayKey} phase={today.phase} />
           <LookingAhead predictions={predictions} todayKey={todayKey} />
           {hasLoggedToday ? <LoggedSummaryCard log={storedLog} onEdit={() => setSheetOpen(true)} isReadOnly={isReadOnly} /> : null}
@@ -387,7 +398,7 @@ const TodayScreen = ({ entries, data, isDesktop, onOpenPhaseGuide }) => {
     return (
       <div className="grid grid-cols-[320px_1fr] gap-10 px-8 pb-10">
         {left}
-        <div className="rounded-none border border-cycle-line bg-cycle-surface-2 p-6">
+        <div className="cycle-rise rounded-none border border-cycle-line bg-cycle-surface-2 p-6" style={{ animationDelay: '140ms' }}>
           {isReadOnly ? (
             <ReadOnlyNotice />
           ) : (

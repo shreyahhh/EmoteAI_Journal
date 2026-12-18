@@ -45,9 +45,10 @@ const MobileTabBar = ({ view, onSelect }) =>
             key={item.id}
             type="button"
             onClick={() => onSelect(item.id)}
-            className="flex min-h-11 flex-1 flex-col items-center gap-0.5 rounded-none py-1.5"
+            className="relative flex min-h-11 flex-1 flex-col items-center gap-0.5 rounded-none py-1.5"
             aria-current={active ? 'page' : undefined}
           >
+            {active ? <span className="absolute inset-x-6 -top-1.5 h-0.5 bg-cycle-accent" aria-hidden /> : null}
             <TabBarIcon Icon={item.Icon} active={active} />
             <span className={cn('text-emote-muted font-semibold uppercase tracking-wider', active ? 'text-cycle-accent' : 'text-cycle-faint')}>{item.label}</span>
           </button>
@@ -67,8 +68,8 @@ const DesktopRail = ({ view, onSelect }) => (
           type="button"
           onClick={() => onSelect(item.id)}
           className={cn(
-            'flex items-center gap-2.5 rounded-none px-3 py-3 text-left transition',
-            active ? 'bg-cycle-surface-2 text-cycle-text' : 'text-cycle-faint hover:text-cycle-text-2',
+            'flex items-center gap-2.5 rounded-none border-l-2 px-3 py-3 text-left transition',
+            active ? 'border-cycle-accent bg-cycle-surface-2 text-cycle-text' : 'border-transparent text-cycle-faint hover:bg-cycle-surface-2/50 hover:text-cycle-text-2',
           )}
           aria-current={active ? 'page' : undefined}
         >
@@ -178,7 +179,7 @@ const CycleApp = ({ user, entries }) => {
         <SetupFlow data={data} onDone={() => setView('today')} />
       ) : (
         <>
-          <header className="flex items-start justify-between gap-3 pb-6 pt-5 lg:px-8 lg:pb-8 lg:pt-8">
+          <header className="cycle-rise flex items-start justify-between gap-3 pb-6 pt-5 lg:px-8 lg:pb-8 lg:pt-8">
             <div>
               <p className="text-emote-caption text-cycle-faint">{dateLabel}</p>
               <h1 className="mt-0.5 font-display text-emote-display leading-none text-cycle-text">Cycle</h1>

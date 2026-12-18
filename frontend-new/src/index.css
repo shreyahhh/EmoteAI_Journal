@@ -97,6 +97,31 @@
   --cycle-tone-neutral: var(--emote-ink-faint);
 }
 
+/* Cycle screens settle in section by section instead of appearing all at once.
+   Delay is set per element with an inline animationDelay; off for reduced motion. */
+@keyframes cycle-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cycle-rise {
+  animation: cycle-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes cycle-today-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.1; transform: scale(1.35); }
+}
+.cycle-today-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cycle-today-pulse 2.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cycle-rise,
+  .cycle-today-halo {
+    animation: none;
+  }
+}
+
 /**
  * Alternate accent palettes — same warm ink/accent family, different
  * canvas/surface/border neutrals, so the whole app re-themes from a single
