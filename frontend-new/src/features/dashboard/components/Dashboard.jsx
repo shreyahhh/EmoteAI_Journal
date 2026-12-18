@@ -60,6 +60,15 @@ const sectionSubtitle = {
   resources: 'Short, self-guided reads and exercises. Not a substitute for professional care.',
 };
 
+/** "Good evening" + today's date for the Write screen, instead of a bare "Write" heading. */
+function writeHeader() {
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 5 ? 'Still up?' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const date = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  return { title: greeting, subtitle: `${date} · Saving runs a quick analysis for mood, emotions and themes.` };
+}
+
 const DashboardLoader = () => (
   <Card className="flex min-h-[min(420px,70vh)] flex-col items-center justify-center gap-4 px-6">
     <svg className="h-10 w-10 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden>
@@ -264,8 +273,8 @@ const Dashboard = ({ user }) => {
       onLogout={handleLogout}
       mobileNavOpen={mobileNavOpen}
       onMobileNavOpenChange={setMobileNavOpen}
-      title={sectionTitle[activeTab] || 'Write'}
-      subtitle={sectionSubtitle[activeTab] || sectionSubtitle.journal}
+      title={activeTab === 'journal' ? writeHeader().title : sectionTitle[activeTab] || 'Write'}
+      subtitle={activeTab === 'journal' ? writeHeader().subtitle : sectionSubtitle[activeTab] || sectionSubtitle.journal}
       headerExtra={!isLoading ? <StreakBadge {...streak} /> : null}
       hideHeader={activeTab === 'cycle'}
     >
