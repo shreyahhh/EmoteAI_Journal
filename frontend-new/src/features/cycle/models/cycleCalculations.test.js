@@ -6,6 +6,7 @@ import {
   formatRelativeDays,
   addDays,
   getPhaseSpans,
+  buildRingDays,
 } from './cycleCalculations';
 
 // Three clean 28-day cycles, 5-day periods, starting 2026-01-01.
@@ -191,6 +192,63 @@ describe('getPhaseSpans', () => {
   test('never produces an inverted span for a short cycle', () => {
     const spans = getPhaseSpans(21, 5);
     spans.forEach((s) => expect(s.startDay).toBeLessThanOrEqual(s.endDay));
+  });
+});
+
+describe('buildRingDays', () => {
+  test('fills logged period days, marks the predicted window estimated, and flags today', () => {
+    const stats = computeCycleStats(REGULAR_PERIODS, {});
+    const todayKey = '2026-03-05';
+    const today = getCycleDayAndPhase(todayKey, stats, todayKey);
+    const days = buildRingDays({
+      anchorStartKey: today.anchor.startDate, // '2026-02-26'
+      ringLength: 28,
+      periodLength: 5,
+      periods: REGULAR_PERIODS,
+      getLogFor: () => ({ flow: null }),
+      todayKey,
+    });
+
+    expect(days).toHaveLength(28);
+    expect(days[0]).toMatchObject({ dayIndex: 1, dateKey: '2026-02-26', isLoggedPeriod: true, isEstimatedPeriod: false });
+    expect(days[4]).toMatchObject({ dateKey: '2026-03-02', isLoggedPeriod: true });
+    expect(days[5]).toMatchObject({ dateKey: '2026-03-03', isLoggedPeriod: false, isEstimatedPeriod: false });
+
+    const todayDot = days.find((d) => d.dateKey === todayKey);
+    expect(todayDot.isToday).toBe(true);
+
+    // The last `periodLength` days of the ring are the not-yet-logged predicted period.
+    days.slice(-5).forEach((d) => expect(d.isEstimatedPeriod).toBe(true));
+  });
+
+  test('carries the per-day journal tone through for the inner dot', () => {
+    const days = buildRingDays({
+      anchorStartKey: '2026-01-01',
+      ringLength: 5,
+      periodLength: 5,
+      periods: [{ startDate: '2026-01-01', endDate: '2026-01-05' }],
+      todayKey: '2026-01-10',
+      toneByDate: { '2026-01-02': 'heavier' },
+    });
+    expect(days[1].tone).toBe('heavier');
+    expect(days[0].tone).toBeNull();
+  });
+
+  test('keeps the ring at the usual cycle length (never stretches it) and pins an overdue today to the last day', () => {
+    // A single open period, 40 days ago — well past a 28-day ring, nothing logged since.
+    const periods = [{ startDate: '2026-01-01', endDate: '2026-01-05' }];
+    const todayKey = '2026-02-10'; // 40 days after the ring's anchor, past its 28 days
+    const days = buildRingDays({
+      anchorStartKey: '2026-01-01',
+      ringLength: 28,
+      periodLength: 5,
+      periods,
+      todayKey,
+    });
+
+    expect(days).toHaveLength(28);
+    expect(days.filter((d) => d.isToday)).toHaveLength(1);
+    expect(days[27].isToday).toBe(true);
   });
 });
 

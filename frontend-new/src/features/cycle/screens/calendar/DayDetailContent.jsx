@@ -43,7 +43,7 @@ const DayDetailContent = ({ dateKey, data, entries, onClose }) => {
 
   const dateLabel = new Date(`${dateKey}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 
-  if (editing) {
+  if (editing && !data.isReadOnly) {
     return (
       <LogSheetContent
         log={draft}
@@ -109,9 +109,11 @@ const DayDetailContent = ({ dateKey, data, entries, onClose }) => {
         </div>
       ) : null}
 
-      <Button type="button" variant="outline" onClick={() => setEditing(true)} className="mt-4 min-h-[54px] w-full rounded-none border-cycle-line text-cycle-text">
-        Edit
-      </Button>
+      {data.isReadOnly ? null : (
+        <Button type="button" variant="outline" onClick={() => setEditing(true)} className="mt-4 min-h-[54px] w-full rounded-none border-cycle-line text-cycle-text">
+          Edit
+        </Button>
+      )}
     </div>
   );
 };

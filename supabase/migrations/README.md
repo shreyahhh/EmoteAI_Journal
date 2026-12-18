@@ -24,6 +24,7 @@ safe to re-run the whole folder if something fails partway through.
 | `20261109000001_goals_target_per_week.sql` | `goals.target_per_week` — weekly target (1–7) for the "X of N this week" habit progress ring on the Streak & habits page |
 | `20261109000002_cycle_settings_table.sql` | `public.cycle_settings` — one row per user: avg cycle/period length, irregular flag, enabled flag, period/daily reminder prefs for the Cycle v2 mini-app |
 | `20261113000001_planets_tables.sql` | `public.planet_assignments` (which entries joined which planet), `public.planet_state` (one row per user/planet — size, visibility, avg mood, last entry), `public.planet_corrections` (audit log for manual re-assignments), plus `goals.planet` and `profiles.planet_notifications_enabled` — Stars and Planets PRD Part B |
+| `20261117000001_cycle_shares_table.sql` | `public.cycle_shares` (share a cycle, read-only, with any account by email — owner invites, recipient must accept) + `find_user_id_by_email()`, `list_my_cycle_shares()`, `has_accepted_cycle_share()` security-definer functions + widens `cycle_periods` / `cycle_daily_logs` / `cycle_settings` SELECT policies to cover an accepted recipient (their insert/update/delete policies are untouched — recipients stay read-only) |
 
 ## How to run
 

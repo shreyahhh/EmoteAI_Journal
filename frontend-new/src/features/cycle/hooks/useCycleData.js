@@ -16,13 +16,26 @@ const emptyDailyLog = (logDate) => ({
   notes: '',
 });
 
+const READ_ONLY_ERROR = { error: "You're viewing a shared cycle — you can't make changes here." };
+
 /**
  * Owns all of Cycle's own data (periods, daily logs, settings) independent
  * of Dashboard — Cycle fetches and mutates its own tables so it stays a
  * self-contained mini-app. Exposes the derived cycle state (phase,
  * predictions) alongside the raw rows.
+ *
+ * `viewedUserId` defaults to the signed-in user's own id, but can be set to
+ * someone who has shared their cycle (see useCycleShares) to view it
+ * read-only. The database's own RLS policies already block a non-owner
+ * from writing those tables (20261117000001_cycle_shares_table.sql widens
+ * only the SELECT policies) — the `isReadOnly` guards here just mean the UI
+ * fails fast and clearly instead of making a network round trip that the
+ * database would reject anyway.
  */
-export function useCycleData(user) {
+export function useCycleData(user, viewedUserId) {
+  const targetUserId = viewedUserId || user?.id;
+  const isReadOnly = Boolean(user?.id) && targetUserId !== user.id;
+
   const [periods, setPeriods] = useState([]);
   const [dailyLogsByDate, setDailyLogsByDate] = useState({});
   const [settings, setSettings] = useState(mapCycleSettingsRow(null));
@@ -30,7 +43,7 @@ export function useCycleData(user) {
   const [error, setError] = useState('');
 
   const loadAll = useCallback(async () => {
-    if (!supabase || !user?.id) {
+    if (!supabase || !targetUserId) {
       setPeriods([]);
       setDailyLogsByDate({});
       setSettings(mapCycleSettingsRow(null));
@@ -39,14 +52,14 @@ export function useCycleData(user) {
     }
     setIsLoading(true);
     const [periodsRes, logsRes, settingsRes] = await Promise.all([
-      supabase.from('cycle_periods').select('*').eq('user_id', user.id).order('start_date', { ascending: true }).limit(400),
+      supabase.from('cycle_periods').select('*').eq('user_id', targetUserId).order('start_date', { ascending: true }).limit(400),
       supabase
         .from('cycle_daily_logs')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', targetUserId)
         .order('log_date', { ascending: true })
         .limit(2000),
-      supabase.from('cycle_settings').select('*').eq('user_id', user.id).maybeSingle(),
+      supabase.from('cycle_settings').select('*').eq('user_id', targetUserId).maybeSingle(),
     ]);
 
     if (periodsRes.error) setError(periodsRes.error.message || 'Could not load periods.');
@@ -64,7 +77,7 @@ export function useCycleData(user) {
     if (!settingsRes.error) setSettings(mapCycleSettingsRow(settingsRes.data));
 
     setIsLoading(false);
-  }, [user?.id]);
+  }, [targetUserId]);
 
   useEffect(() => {
     loadAll();
@@ -77,6 +90,7 @@ export function useCycleData(user) {
 
   const saveDailyLog = useCallback(
     async (logDate, patch) => {
+      if (isReadOnly) return READ_ONLY_ERROR;
       if (!supabase || !user?.id) return { error: 'offline' };
       const current = dailyLogsByDate[logDate] || emptyDailyLog(logDate);
       const next = { ...current, ...patch };
@@ -105,11 +119,12 @@ export function useCycleData(user) {
       }
       return { error: null };
     },
-    [supabase, user?.id, dailyLogsByDate],
+    [isReadOnly, user?.id, dailyLogsByDate],
   );
 
   const startPeriodToday = useCallback(
     async (startDate = todayKey) => {
+      if (isReadOnly) return READ_ONLY_ERROR;
       if (!supabase || !user?.id) return { error: 'offline' };
       const { error: insertError } = await supabase
         .from('cycle_periods')
@@ -118,11 +133,12 @@ export function useCycleData(user) {
       await loadAll();
       return { error: null };
     },
-    [supabase, user?.id, todayKey, loadAll],
+    [isReadOnly, user?.id, todayKey, loadAll],
   );
 
   const endPeriod = useCallback(
     async (periodId, endDate = todayKey) => {
+      if (isReadOnly) return READ_ONLY_ERROR;
       if (!supabase || !user?.id || !periodId) return { error: 'offline' };
       const { error: updateError } = await supabase
         .from('cycle_periods')
@@ -133,11 +149,12 @@ export function useCycleData(user) {
       await loadAll();
       return { error: null };
     },
-    [supabase, user?.id, todayKey, loadAll],
+    [isReadOnly, user?.id, todayKey, loadAll],
   );
 
   const savePeriodRange = useCallback(
     async ({ id, startDate, endDate }) => {
+      if (isReadOnly) return READ_ONLY_ERROR;
       if (!supabase || !user?.id) return { error: 'offline' };
       const row = { user_id: user.id, start_date: startDate, end_date: endDate || null };
       const { error: saveError } = id
@@ -147,22 +164,24 @@ export function useCycleData(user) {
       await loadAll();
       return { error: null };
     },
-    [supabase, user?.id, loadAll],
+    [isReadOnly, user?.id, loadAll],
   );
 
   const deletePeriod = useCallback(
     async (periodId) => {
+      if (isReadOnly) return READ_ONLY_ERROR;
       if (!supabase || !user?.id || !periodId) return { error: 'offline' };
       const { error: deleteError } = await supabase.from('cycle_periods').delete().eq('id', periodId).eq('user_id', user.id);
       if (deleteError) return { error: deleteError.message };
       await loadAll();
       return { error: null };
     },
-    [supabase, user?.id, loadAll],
+    [isReadOnly, user?.id, loadAll],
   );
 
   const saveSettings = useCallback(
     async (patch) => {
+      if (isReadOnly) return READ_ONLY_ERROR;
       if (!supabase || !user?.id) return { error: 'offline' };
       const next = { ...settings, ...patch };
       setSettings(next);
@@ -184,11 +203,12 @@ export function useCycleData(user) {
       if (upsertError) return { error: upsertError.message };
       return { error: null };
     },
-    [supabase, user?.id, settings],
+    [isReadOnly, user?.id, settings],
   );
 
   /** Turn Cycle off: wipe periods + daily logs, keep the settings row (re-enabled, defaults) so setup can run again. */
   const disableAndDeleteAll = useCallback(async () => {
+    if (isReadOnly) return READ_ONLY_ERROR;
     if (!supabase || !user?.id) return { error: 'offline' };
     const [{ error: e1 }, { error: e2 }] = await Promise.all([
       supabase.from('cycle_periods').delete().eq('user_id', user.id),
@@ -198,11 +218,12 @@ export function useCycleData(user) {
     await saveSettings({ enabled: false, irregular: false, avgCycleLength: 28, avgPeriodLength: 5 });
     await loadAll();
     return { error: null };
-  }, [supabase, user?.id, saveSettings, loadAll]);
+  }, [isReadOnly, user?.id, saveSettings, loadAll]);
 
   return {
     isLoading,
     error,
+    isReadOnly,
     periods,
     dailyLogs: Object.values(dailyLogsByDate),
     settings,

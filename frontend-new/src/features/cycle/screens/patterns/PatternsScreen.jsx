@@ -41,24 +41,24 @@ const PatternsScreen = ({ entries, data, isDesktop }) => {
   const maxLength = Math.max(...totals, avgCycle, 1);
 
   return (
-    <div className="px-1 pb-6 lg:px-8 lg:pb-8">
+    <div className="px-1 pb-8 lg:px-8 lg:pb-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-emote-section text-cycle-text">Patterns</h2>
         <RangeSelector value={range} onChange={setRange} />
       </div>
-      <p className="mt-0.5 text-emote-caption text-cycle-faint">Last {range} cycles</p>
+      <p className="mt-1 text-emote-caption text-cycle-faint">Last {range} cycles</p>
 
-      <div className={cn('mt-4 grid gap-3', isDesktop ? 'grid-cols-2' : 'grid-cols-1')}>
-        <div className="grid grid-cols-3 gap-2.5">
+      <div className={cn('mt-6 grid gap-4', isDesktop ? 'grid-cols-2' : 'grid-cols-1')}>
+        <div className="grid grid-cols-3 gap-3">
           <StatTile value={avgCycle} unit="days" label="Average cycle" />
           <StatTile value={avgPeriod} unit="days" label="Average period" />
           <StatTile value={`±${variation}`} unit="days" label="Variation" />
         </div>
 
         <div className={cn(isDesktop && 'row-span-2')}>
-          <div className="rounded-none border border-cycle-line bg-cycle-surface-2 p-4">
+          <div className="rounded-none border border-cycle-line bg-cycle-surface-2 p-5">
             <p className="text-emote-muted font-semibold uppercase tracking-wider text-cycle-text">What you log most</p>
-            <div className="mt-3 space-y-3">
+            <div className="mt-4 space-y-4">
               <div>
                 <p className="text-emote-caption text-cycle-faint">On period days</p>
                 <p className="text-emote-muted text-cycle-text-2">{mostLogged.onPeriodDays.join(' · ') || 'Not enough logged yet'}</p>
@@ -72,11 +72,11 @@ const PatternsScreen = ({ entries, data, isDesktop }) => {
         </div>
 
         <div>
-          <p className="mb-2 text-emote-muted font-semibold uppercase tracking-wider text-cycle-text">Cycle length</p>
+          <p className="mb-3 text-emote-muted font-semibold uppercase tracking-wider text-cycle-text">Cycle length</p>
           {cycles.length === 0 ? (
             <p className="text-emote-muted text-cycle-faint">Log a couple of periods to see your history here.</p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {cycles.map((c, i) => (
                 <div key={i} className="flex items-center gap-3">
                   <span className="w-8 shrink-0 text-emote-caption text-cycle-faint">{c.monthLabel}</span>
@@ -102,7 +102,7 @@ const PatternsScreen = ({ entries, data, isDesktop }) => {
         variant="outline"
         onClick={() => setReportOpen(true)}
         disabled={periods.length === 0}
-        className="mt-5 min-h-[54px] w-full rounded-none border-cycle-line text-cycle-text lg:w-auto"
+        className="mt-6 min-h-[54px] w-full rounded-none border-cycle-line text-cycle-text lg:w-auto"
       >
         Create a report for your doctor
       </Button>

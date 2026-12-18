@@ -86,12 +86,31 @@ const Dashboard = ({ user }) => {
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
 
   const streak = React.useMemo(() => computeStreak(entries), [entries]);
+  // Someone else can share their cycle with this account regardless of its
+  // own profile sex (a doctor, a partner, anyone) — this is the signal that
+  // lets a non-'female' profile still reach the Cycle tab to view it.
+  const [hasSharedCycleAccess, setHasSharedCycleAccess] = React.useState(false);
 
   useReminderScheduler({ user, profile, entries });
 
+  React.useEffect(() => {
+    if (!supabase || !user?.id) {
+      setHasSharedCycleAccess(false);
+      return;
+    }
+    let cancelled = false;
+    supabase.rpc('has_accepted_cycle_share').then(({ data, error }) => {
+      if (!cancelled && !error) setHasSharedCycleAccess(Boolean(data));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  const hasCycleAccess = profile?.sex === 'female' || hasSharedCycleAccess;
   const secondaryTabs = React.useMemo(
-    () => (profile?.sex === 'female' ? [CYCLE_TAB, ...SECONDARY_NAV] : SECONDARY_NAV),
-    [profile?.sex],
+    () => (hasCycleAccess ? [CYCLE_TAB, ...SECONDARY_NAV] : SECONDARY_NAV),
+    [hasCycleAccess],
   );
 
   const loadProfile = React.useCallback(async () => {
@@ -131,10 +150,10 @@ const Dashboard = ({ user }) => {
   }, [loadProfile]);
 
   React.useEffect(() => {
-    if (activeTab === 'cycle' && profile?.sex !== 'female') {
+    if (activeTab === 'cycle' && !hasCycleAccess) {
       setActiveTab('journal');
     }
-  }, [activeTab, profile?.sex]);
+  }, [activeTab, hasCycleAccess]);
 
   const loadEntries = React.useCallback(async () => {
     if (!supabase || !user?.id) return;
@@ -277,7 +296,7 @@ const Dashboard = ({ user }) => {
               <EntriesView entries={entries} onDeleteEntry={handleDeleteEntry} onNewEntry={() => setActiveTab('journal')} />
             )}
             {activeTab === 'insights' && <InsightsDashboard entries={entries} user={user} />}
-            {activeTab === 'cycle' && profile?.sex === 'female' ? (
+            {activeTab === 'cycle' && hasCycleAccess ? (
               <CycleApp user={user} entries={entries} />
             ) : null}
             {activeTab === 'goals' && (

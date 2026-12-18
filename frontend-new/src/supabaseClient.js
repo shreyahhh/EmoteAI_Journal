@@ -228,6 +228,22 @@ export function mapCycleSettingsRow(row) {
   };
 }
 
+/** Map a row from the list_my_cycle_shares() RPC — a cycle share from either side of the relationship. */
+export function mapCycleShareRow(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    role: row.role,
+    ownerId: row.owner_id,
+    sharedWithId: row.shared_with_id,
+    counterpartEmail: row.counterpart_email ?? '',
+    counterpartDisplayName: row.counterpart_display_name ?? '',
+    status: row.status,
+    createdAt: row.created_at,
+    respondedAt: row.responded_at ?? null,
+  };
+}
+
 /** Map a planet_state row — one per (user, planet), maintained after every entry save/edit/delete. */
 export function mapPlanetStateRow(row) {
   if (!row) return null;

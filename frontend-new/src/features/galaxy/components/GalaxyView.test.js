@@ -51,11 +51,15 @@ describe('GalaxyView', () => {
 
     render(<GalaxyView entries={entries} user={USER} />);
 
-    // Jupiter isn't the default-focused planet (venus, index 0) — step forward to it (index 4).
-    const nextButton = await screen.findByRole('button', { name: 'Next planet' });
+    // Jupiter isn't the default-focused planet (venus, index 0) — step forward
+    // to it (index 4) by tapping the right-hand peek planet each time (there's
+    // no prev/next button; of the two "Focus on ..." buttons showing at once,
+    // the right-hand one is always last in DOM order).
     for (let i = 0; i < 4; i += 1) {
       // eslint-disable-next-line no-await-in-loop
-      await user.click(nextButton);
+      const focusButtons = await screen.findAllByRole('button', { name: /^Focus on /i });
+      // eslint-disable-next-line no-await-in-loop
+      await user.click(focusButtons[focusButtons.length - 1]);
     }
 
     const jupiterFocused = await screen.findByRole('button', { name: /jupiter — view details/i });

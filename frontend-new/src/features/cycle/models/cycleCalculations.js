@@ -50,6 +50,10 @@ export function getPhaseMeta(phaseId) {
 
 export const PREDICTION_DISCLAIMER = 'Estimates from your past cycles. Not a method of contraception.';
 
+/** Logged-flow intensity → dot/fill opacity, shared by the ring and the calendar. */
+export const FLOW_OPACITY = { spotting: 0.3, light: 0.5, medium: 0.75, heavy: 1 };
+const DEFAULT_LOGGED_FLOW_OPACITY = 0.6;
+
 function toEpochDay(dateKey) {
   const [y, m, d] = dateKey.split('-').map(Number);
   return Math.floor(Date.UTC(y, m - 1, d) / DAY_MS);
@@ -253,4 +257,49 @@ export function getPhaseSpans(cycleLength, periodLength) {
     spans.push({ phase: 'luteal', startDay: ovulatoryEnd + 1, endDay: cycleLength });
   }
   return spans;
+}
+
+/**
+ * Per-day descriptors for the ring's day-dot layer (section 6.2 of the Cycle
+ * PRD): one entry per day of the displayed cycle, anchored at the cycle's
+ * own start date so each `dayIndex` maps to a real calendar date. A day is
+ * "logged" when a real period row covers it (fill opacity from its flow),
+ * "estimated" when it falls in the predicted period window at the end of
+ * the ring and nothing has been logged there yet, otherwise a plain day
+ * tick. `toneByDate` (see cycleJournalInsight.buildDailyToneMap) supplies
+ * the small inner journal-tone dot.
+ *
+ * `ringLength` is always the user's own (or averaged) cycle length — a
+ * 28-day setting draws a 28-day ring, full stop, matching what they set up
+ * with. It is never stretched to fit an overdue period: if today falls
+ * past the ring's last day (no new period logged in that long), the
+ * "today" marker simply pins to the ring's last slot instead of landing on
+ * a day that doesn't exist on this ring — the lateness itself is
+ * communicated in text (the phase badge, status line and late-period
+ * banner), not by distorting the ring's own proportions.
+ */
+export function buildRingDays({ anchorStartKey, ringLength, periodLength, periods, getLogFor, todayKey, toneByDate }) {
+  const days = [];
+  for (let dayIndex = 1; dayIndex <= ringLength; dayIndex += 1) {
+    const dateKey = addDays(anchorStartKey, dayIndex - 1);
+    const loggedPeriod = (periods || []).find((p) => p.startDate && dateKey >= p.startDate && dateKey <= (p.endDate || todayKey));
+    const flow = loggedPeriod && getLogFor ? getLogFor(dateKey).flow : null;
+    const flowOpacity = loggedPeriod ? (FLOW_OPACITY[flow] ?? DEFAULT_LOGGED_FLOW_OPACITY) : null;
+    const isEstimatedPeriod = !loggedPeriod && dayIndex > ringLength - periodLength;
+    days.push({
+      dayIndex,
+      dateKey,
+      isToday: dateKey === todayKey,
+      isLoggedPeriod: Boolean(loggedPeriod),
+      flow,
+      flowOpacity,
+      isEstimatedPeriod,
+      tone: toneByDate ? toneByDate[dateKey] || null : null,
+    });
+  }
+  const last = days[days.length - 1];
+  if (last && !days.some((d) => d.isToday) && todayKey > last.dateKey) {
+    last.isToday = true;
+  }
+  return days;
 }

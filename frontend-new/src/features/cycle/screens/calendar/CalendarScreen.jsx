@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { toLocalDateKey, getCreatedAtDate } from '../../../../lib/models/entryDates';
-import { formatRelativeDays, addDays } from '../../models/cycleCalculations';
+import { formatRelativeDays, addDays, FLOW_OPACITY } from '../../models/cycleCalculations';
+import { buildDailyToneMap } from '../../models/cycleJournalInsight';
 import { cn } from '../../../../lib/utils';
 import { BottomSheet } from '../../../../components/ui/sheet';
 import DayDetailContent from './DayDetailContent';
@@ -20,13 +20,26 @@ function buildMonthCells(year, month) {
 function inRange(key, start, end) {
   return start && end && key >= start && key <= end;
 }
-const FLOW_OPACITY = { spotting: 0.3, light: 0.5, medium: 0.75, heavy: 1 };
+const TONE_DOT_CLASS = {
+  lighter: 'bg-cycle-tone-lighter',
+  heavier: 'bg-cycle-tone-heavier',
+  mixed: 'bg-cycle-tone-neutral',
+};
 
 const LEGEND = [
   { label: 'Period', swatch: <span className="h-2.5 w-2.5 rounded-full bg-cycle-menstrual" /> },
   { label: 'Expected', swatch: <span className="h-2.5 w-2.5 rounded-full border border-dashed border-cycle-menstrual" /> },
   { label: 'Ovulation (est.)', swatch: <span className="h-2 w-2 rounded-full bg-cycle-ovulatory" /> },
-  { label: 'Journal tone', swatch: <span className="h-1.5 w-1.5 rounded-full bg-cycle-text-2" /> },
+  {
+    label: 'Journal tone',
+    swatch: (
+      <span className="flex items-center gap-0.5">
+        <span className="h-1.5 w-1.5 rounded-full bg-cycle-tone-lighter" />
+        <span className="h-1.5 w-1.5 rounded-full bg-cycle-tone-heavier" />
+        <span className="h-1.5 w-1.5 rounded-full bg-cycle-tone-neutral" />
+      </span>
+    ),
+  },
 ];
 
 const CalendarScreen = ({ entries, data, isDesktop }) => {
@@ -39,14 +52,7 @@ const CalendarScreen = ({ entries, data, isDesktop }) => {
   const { periods, todayKey, state, getLogFor } = data;
   const predictions = state.predictions;
 
-  const entryDateKeys = useMemo(() => {
-    const set = new Set();
-    (entries || []).forEach((e) => {
-      const d = getCreatedAtDate(e);
-      if (d) set.add(toLocalDateKey(d));
-    });
-    return set;
-  }, [entries]);
+  const toneByDate = useMemo(() => buildDailyToneMap(entries), [entries]);
 
   const cells = useMemo(() => buildMonthCells(viewYear, viewMonth), [viewYear, viewMonth]);
   const monthLabel = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
@@ -77,7 +83,7 @@ const CalendarScreen = ({ entries, data, isDesktop }) => {
     const isOvulation = predictions?.ovulationDateKey === key;
     const isFertile = predictions?.fertileWindow && inRange(key, predictions.fertileWindow.startKey, predictions.fertileWindow.endKey);
     const flow = loggedPeriod ? getLogFor(key).flow : null;
-    return { loggedPeriod, isExpected, isOvulation, isFertile, hasEntry: entryDateKeys.has(key), flow };
+    return { loggedPeriod, isExpected, isOvulation, isFertile, tone: toneByDate[key] || null, flow };
   };
 
   const handleDayClick = (key) => {
@@ -93,7 +99,7 @@ const CalendarScreen = ({ entries, data, isDesktop }) => {
   const selectedCard = selectedKey ? buildSelectedCopy(selectedKey, todayKey, predictions) : null;
 
   const grid = (
-    <div className={cn('rounded-none border border-cycle-line bg-cycle-surface-2 p-4', isDesktop && 'p-5')}>
+    <div className={cn('rounded-none border border-cycle-line bg-cycle-surface-2 p-5', isDesktop && 'p-6')}>
       <div className="flex items-center justify-between">
         <button type="button" onClick={prevMonth} aria-label="Previous month" className="flex h-9 w-9 items-center justify-center rounded-none hover:bg-cycle-surface">
           <ChevronLeft className="h-4 w-4" />
@@ -135,13 +141,13 @@ const CalendarScreen = ({ entries, data, isDesktop }) => {
               {meta.isOvulation ? <span className="absolute top-0.5 h-1.5 w-1.5 rounded-full bg-cycle-ovulatory" aria-hidden /> : null}
               <span className={cn(isToday && !meta.loggedPeriod && 'font-semibold text-cycle-accent')}>{dayNum}</span>
               {meta.isFertile && !meta.isOvulation ? <span className="absolute bottom-0.5 h-0.5 w-2.5 rounded-full bg-cycle-ovulatory/60" aria-hidden /> : null}
-              {meta.hasEntry ? <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-cycle-text-2" aria-hidden /> : null}
+              {meta.tone ? <span className={cn('absolute -bottom-1 h-1 w-1 rounded-full', TONE_DOT_CLASS[meta.tone])} aria-hidden /> : null}
             </button>
           );
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-cycle-line pt-3 text-emote-caption font-medium uppercase tracking-wider text-cycle-faint">
+      <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-cycle-line pt-4 text-emote-caption font-medium uppercase tracking-wider text-cycle-faint">
         {LEGEND.map((l) => (
           <span key={l.label} className="flex items-center gap-1.5">
             {l.swatch} {l.label}
@@ -162,12 +168,12 @@ const CalendarScreen = ({ entries, data, isDesktop }) => {
 
   if (isDesktop) {
     return (
-      <div className="grid grid-cols-[1fr_360px] gap-6 px-8 pb-8">
+      <div className="grid grid-cols-[1fr_360px] gap-8 px-8 pb-10">
         <div>
           {grid}
           {selectedCard ? <SelectedDayCard copy={selectedCard} /> : null}
         </div>
-        <div className="rounded-none border border-cycle-line bg-cycle-surface-2 p-5">
+        <div className="rounded-none border border-cycle-line bg-cycle-surface-2 p-6">
           {detail || <p className="text-emote-muted text-cycle-faint">Select a day to see its details.</p>}
         </div>
       </div>
@@ -178,7 +184,7 @@ const CalendarScreen = ({ entries, data, isDesktop }) => {
     <div className="px-1">
       {grid}
       {selectedCard ? <SelectedDayCard copy={selectedCard} /> : null}
-      <BottomSheet open={Boolean(detailKey)} onOpenChange={(open) => !open && setDetailKey(null)}>
+      <BottomSheet open={Boolean(detailKey)} onOpenChange={(open) => !open && setDetailKey(null)} className="cycle-root bg-cycle-bg">
         {detail}
       </BottomSheet>
     </div>
@@ -202,10 +208,10 @@ function buildSelectedCopy(key, todayKey, predictions) {
 }
 
 const SelectedDayCard = ({ copy }) => (
-  <div className="mt-4 rounded-none border border-cycle-line bg-cycle-surface-2 p-4">
+  <div className="mt-5 rounded-none border border-cycle-line bg-cycle-surface-2 p-5">
     <p className="text-emote-caption text-cycle-faint">{copy.label}</p>
-    <p className="mt-0.5 font-display text-emote-card-title text-cycle-text">{copy.title}</p>
-    <p className="mt-0.5 text-emote-muted text-cycle-faint">{copy.detail}</p>
+    <p className="mt-1 font-display text-emote-card-title text-cycle-text">{copy.title}</p>
+    <p className="mt-1 text-emote-muted text-cycle-faint">{copy.detail}</p>
   </div>
 );
 

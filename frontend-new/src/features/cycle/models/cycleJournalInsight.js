@@ -5,6 +5,37 @@ import { getCycleDayAndPhase, getPhaseMeta } from './cycleCalculations';
 const MIN_CYCLES = 2;
 const MIN_ENTRIES = 8;
 const MIN_PHASE_ENTRIES = 3;
+const LIGHTER_THRESHOLD = 1.5;
+const HEAVIER_THRESHOLD = -1.5;
+
+function toneFromValence(avg) {
+  return avg > LIGHTER_THRESHOLD ? 'lighter' : avg < HEAVIER_THRESHOLD ? 'heavier' : 'mixed';
+}
+
+/**
+ * One tone word ('lighter' | 'heavier' | 'mixed') per calendar date that has
+ * at least one entry — feeds the ring's and calendar's small journal-tone
+ * dots (section 6.2 / 20: warm for lighter, cool for heavier, grey/neutral
+ * for mixed). Unlike buildPhaseJournalInsight this has no minimum-data gate:
+ * it's a per-day marker, not a stated pattern claim.
+ */
+export function buildDailyToneMap(entries) {
+  const byDate = new Map();
+  (entries || []).forEach((entry) => {
+    const date = getCreatedAtDate(entry);
+    if (!date || Number.isNaN(date.getTime())) return;
+    const key = toLocalDateKey(date);
+    const list = byDate.get(key) || [];
+    list.push(moodValence(entry));
+    byDate.set(key, list);
+  });
+  const map = {};
+  byDate.forEach((valences, key) => {
+    const avg = valences.reduce((a, b) => a + b, 0) / valences.length;
+    map[key] = toneFromValence(avg);
+  });
+  return map;
+}
 
 /**
  * "From your journal" insight for the current phase — never surfaces the
@@ -36,7 +67,7 @@ export function buildPhaseJournalInsight(entries, stats, currentPhase) {
   if (valences.length < MIN_PHASE_ENTRIES) return null;
 
   const avg = valences.reduce((a, b) => a + b, 0) / valences.length;
-  const tone = avg > 1.5 ? 'lighter' : avg < -1.5 ? 'heavier' : 'mixed';
+  const tone = toneFromValence(avg);
   const label = getPhaseMeta(currentPhase)?.label || 'this phase';
 
   return {

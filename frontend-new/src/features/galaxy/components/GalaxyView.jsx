@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { supabase, mapPlanetStateRow, mapPlanetAssignmentRow, mapGoalRow } from '../../../supabaseClient';
 import { cn } from '../../../lib/utils';
 import { PLANETS } from '../models/galaxyPlanetsConfig';
@@ -72,79 +71,51 @@ export default function GalaxyView({ entries, user }) {
         <p className="mb-6 text-center text-emote-muted text-emote-ink-faint">Planets appear as your life takes shape.</p>
       )}
 
-      <div className="mx-auto w-full max-w-2xl">
-        <div className="flex items-center justify-center gap-1 sm:gap-4">
-          <button
-            type="button"
-            onClick={() => goTo(focusedIndex - 1)}
-            aria-label="Previous planet"
-            className="shrink-0 rounded-none p-2 text-emote-ink-faint transition hover:text-emote-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
+      <div className="mx-auto w-full max-w-3xl">
+        <div className="flex min-h-[460px] items-start justify-center gap-4 overflow-hidden sm:gap-14">
+          {[-1, 0, 1].map((offset) => {
+            const index = wrapIndex(focusedIndex + offset);
+            const planet = PLANETS[index];
+            const state = stateFor(planet.id);
+            const isFocused = offset === 0;
+            const planetSize = (isFocused ? 190 : 120) * SIZE_SCALE_BY_STAGE[state.visible ? state.sizeStage : 0];
 
-          <div className="flex min-h-[340px] flex-1 items-start justify-center gap-3 overflow-hidden sm:gap-10">
-            {[-1, 0, 1].map((offset) => {
-              const index = wrapIndex(focusedIndex + offset);
-              const planet = PLANETS[index];
-              const state = stateFor(planet.id);
-              const isFocused = offset === 0;
-              const planetSize = (isFocused ? 128 : 76) * SIZE_SCALE_BY_STAGE[state.visible ? state.sizeStage : 0];
-              const outlineSize = (isFocused ? 128 : 76) * SIZE_SCALE_BY_STAGE[0];
-
-              return (
-                <button
-                  key={planet.id}
-                  type="button"
-                  onClick={() => (isFocused ? setDetailPlanetId(planet.id) : goTo(index))}
-                  aria-label={isFocused ? `${planet.label} — view details` : `Focus on ${planet.label}`}
-                  className={cn(
-                    'flex shrink-0 flex-col items-center rounded-none transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    isFocused ? 'w-44 opacity-100 sm:w-64' : 'w-24 opacity-35 hover:opacity-60 sm:w-36',
+            return (
+              <button
+                key={planet.id}
+                type="button"
+                onClick={() => (isFocused ? setDetailPlanetId(planet.id) : goTo(index))}
+                aria-label={isFocused ? `${planet.label} — view details` : `Focus on ${planet.label}`}
+                className={cn(
+                  'flex shrink-0 flex-col items-center rounded-none transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  isFocused ? 'w-60 opacity-100 sm:w-80' : 'w-32 opacity-35 hover:opacity-60 sm:w-48',
+                )}
+              >
+                <div className={cn('flex w-full flex-col-reverse items-center gap-3 md:flex-col')}>
+                  <img
+                    src={planet.image}
+                    alt=""
+                    draggable={false}
+                    style={{ width: planetSize, height: planetSize }}
+                    className={cn('block rounded-full object-cover', !state.visible && 'opacity-40 grayscale')}
+                  />
+                  {isFocused && (
+                    <div className="text-center">
+                      <h3 className="font-display text-emote-card-title font-semibold uppercase tracking-wider text-foreground">
+                        {planet.label}
+                      </h3>
+                      <p className="mt-0.5 text-emote-muted text-emote-ink-faint">{planet.quality}</p>
+                      {state.visible && (
+                        <p className="mt-1 text-emote-caption text-emote-ink-faint">
+                          {state.entryCount} {state.entryCount === 1 ? 'entry' : 'entries'}
+                        </p>
+                      )}
+                    </div>
                   )}
-                >
-                  <div className={cn('flex w-full flex-col-reverse items-center gap-3 md:flex-col')}>
-                    {state.visible ? (
-                      <img
-                        src={planet.image}
-                        alt=""
-                        draggable={false}
-                        style={{ width: planetSize, height: planetSize }}
-                        className="block rounded-full"
-                      />
-                    ) : (
-                      <span
-                        className="block rounded-full border border-dashed border-emote-border-strong/60"
-                        style={{ width: outlineSize, height: outlineSize }}
-                      />
-                    )}
-                    {isFocused && (
-                      <div className="text-center">
-                        <h3 className="font-display text-emote-card-title font-semibold uppercase tracking-wider text-foreground">
-                          {planet.label}
-                        </h3>
-                        <p className="mt-0.5 text-emote-muted text-emote-ink-faint">{planet.quality}</p>
-                        {state.visible && (
-                          <p className="mt-1 text-emote-caption text-emote-ink-faint">
-                            {state.entryCount} {state.entryCount === 1 ? 'entry' : 'entries'}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => goTo(focusedIndex + 1)}
-            aria-label="Next planet"
-            className="shrink-0 rounded-none p-2 text-emote-ink-faint transition hover:text-emote-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
