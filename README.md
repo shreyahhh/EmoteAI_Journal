@@ -24,6 +24,22 @@ Emote is a modern, AI-driven journaling application designed to be your personal
 
 The active app lives in the **`frontend-new`** directory.
 
+## Repository Layout
+
+```
+frontend-new/        The web app (React) - run everything from here or via the root scripts
+supabase/            Database migrations and edge functions (llm-proxy)
+ml/                  Emotion + sarcasm model service (Python)
+lumen/               Lumen, a separate Next.js companion app
+landing/
+  manus-v1/          First marketing site (Vite + Express)
+  lovable-v2-source/ Redesigned landing page source (loose component files)
+docs/
+  PRD/               Product requirement docs (Cycle, Guides, Notifications, Stars and Planets, Streaks)
+  case-study/        Case-study write-up and demo prep
+  design/            Concept mockups (concepts/) and app screenshots (screenshots/)
+```
+
 ## Getting Started
 
 ### Prerequisites
